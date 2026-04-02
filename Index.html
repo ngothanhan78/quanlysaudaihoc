@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hệ thống Quản lý Đề cương</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+<style>
+/* ════════════════════════════════════
+   CSS VARIABLES & RESET
+════════════════════════════════════ */
+:root {
+  --bg        : #0d1117;
+  --surface   : #161b22;
+  --surface2  : #21262d;
+  --border    : #30363d;
+  --accent    : #2ea043;
+  --accent2   : #1f6feb;
+  --danger    : #da3633;
+  --warning   : #d29922;
+  --text      : #e6edf3;
+  --text2     : #8b949e;
+  --text3     : #6e7681;
+  --radius    : 8px;
+  --radius-lg : 16px;
+  --shadow    : 0 8px 32px rgba(0,0,0,.4);
+  --font      : 'Be Vietnam Pro', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: var(--font); background: var(--bg); color: var(--text); font-size: 14px; }
+a { color: var(--accent2); text-decoration: none; }
+button { cursor: pointer; font-family: var(--font); }
+
+/* ════════════════════════════════════
+   UTILITY
+════════════════════════════════════ */
+.hidden { display: none !important; }
+.flex { display: flex; }
+.items-center { align-items: center; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.w-full { width: 100%; }
+.mt-2 { margin-top: 8px; }
+.mt-3 { margin-top: 12px; }
+.mt-4 { margin-top: 16px; }
+.text-sm { font-size: 12px; }
+.text-xs { font-size: 11px; }
+.text-muted { color: var(--text2); }
+.text-danger { color: var(--danger); }
+.text-success { color: var(--accent); }
+.bold { font-weight: 600; }
+
+/* ════════════════════════════════════
+   SCROLLBAR
+════════════════════════════════════ */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ════════════════════════════════════
+   AUTH SCREEN
+════════════════════════════════════ */
+#authScreen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 20% 50%, #0d2136 0%, #0d1117 60%),
+              radial-gradient(ellipse at 80% 20%, #0f2a1a 0%, transparent 50%);
+  padding: 20px;
+}
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.auth-logo {
+  padding: 32px 32px 0;
+  text-align: center;
+}
+.auth-logo h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  color: var(--text);
+  letter-spacing: .5px;
+  line-height: 1.3;
+}
+.auth-logo p { color: var(--text2); font-size: 12px; margin-top: 4px; }
+
+/* Tabs */
+.auth-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  margin-top: 24px;
+}
+.auth-tab {
+  flex: 1;
+  padding: 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  border-bottom: 2px solid transparent;
+  transition: all .2s;
+}
+.auth-tab.active { color: var(--accent2); border-bottom-color: var(--accent2); }
+.auth-tab:hover:not(.active) { color: var(--text); }
+
+/* Auth panels */
+.auth-body { padding: 24px 32px 32px; }
+.auth-panel { display: none; }
+.auth-panel.active { display: block; }
+
+/* Form groups */
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 6px; letter-spacing: .3px; text-transform: uppercase; }
+.form-input, .form-select {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 13px;
+  font-family: var(--font);
+  transition: border-color .2s;
+  outline: none;
+}
+.form-input:focus, .form-select:focus { border-color: var(--accent2); }
+.form-select option { background: var(--surface2); }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  transition: all .2s;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--accent2); color: #fff; }
+.btn-primary:hover { background: #388bfd; }
+.btn-success { background: var(--accent); color: #fff; }
+.btn-success:hover { background: #3fb950; }
+.btn-danger  { background: var(--danger); color: #fff; }
+.btn-danger:hover  { background: #f85149; }
+.btn-ghost   { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+.btn-ghost:hover   { background: var(--border); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-full { width: 100%; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.auth-msg { min-height: 20px; font-size: 12px; margin-top: 10px; text-align: center; border-radius: 6px; padding: 6px 10px; }
+.auth-msg.err { background: rgba(218,54,51,.15); color: #f85149; }
+.auth-msg.ok  { background: rgba(46,160,67,.15); color: #3fb950; }
+
+.auth-switch { text-align: center; margin-top: 16px; font-size: 12px; color: var(--text2); }
+.auth-switch a { color: var(--accent2); cursor: pointer; }
+
+/* GAS URL config */
+.gas-config-bar {
+  background: rgba(210,153,34,.1);
+  border: 1px solid rgba(210,153,34,.3);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-size: 12px;
+  color: var(--warning);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gas-config-bar input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: 12px;
+  font-family: monospace;
+}
+
+/* ════════════════════════════════════
+   APP LAYOUT
+════════════════════════════════════ */
+#appScreen { display: none; height: 100vh; flex-direction: column; }
+#appScreen.visible { display: flex; }
+
+/* Topbar */
+.topbar {
+  height: 52px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.topbar-brand {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  flex: 1;
+}
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text2);
+  font-size: 13px;
+}
+.role-badge {
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.role-Admin     { background: rgba(210,153,34,.2); color: var(--warning); }
+.role-HocVien   { background: rgba(31,111,235,.2); color: #79c0ff; }
+.role-GiangVien { background: rgba(46,160,67,.2);  color: #56d364; }
+
+/* Main split */
+.app-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 220px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  flex-shrink: 0;
+  overflow-y: auto;
+  padding: 12px 0;
+}
+.nav-section-title {
+  padding: 8px 16px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text3);
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  border-left: 3px solid transparent;
+  transition: all .15s;
+}
+.nav-item:hover { color: var(--text); background: var(--surface2); }
+.nav-item.active { color: var(--text); background: rgba(31,111,235,.15); border-left-color: var(--accent2); }
+.nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+/* Main content */
+.main-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+/* ════════════════════════════════════
+   PANELS
+════════════════════════════════════ */
+.panel { display: none; }
+.panel.active { display: block; }
+.panel-header { margin-bottom: 20px; }
+.panel-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.panel-subtitle { color: var(--text2); font-size: 13px; margin-top: 4px; }
+
+/* Card */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.card-title { font-size: 14px; font-weight: 600; margin-bottom: 16px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+
+/* Grid form */
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.col-span-2 { grid-column: span 2; }
+
+/* Table */
+.table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; }
+th, td {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+th { background: var(--surface2); font-weight: 600; color: var(--text2); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,.02); }
+
+/* Tag */
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tag-active   { background: rgba(46,160,67,.2); color: #56d364; }
+.tag-inactive { background: rgba(218,54,51,.2); color: #ff7b72; }
+
+/* Divider */
+.divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+/* Alert */
+.alert { border-radius: var(--radius); padding: 12px 16px; font-size: 13px; margin-bottom: 12px; }
+.alert-info    { background: rgba(31,111,235,.1); border: 1px solid rgba(31,111,235,.3); color: #79c0ff; }
+.alert-success { background: rgba(46,160,67,.1); border: 1px solid rgba(46,160,67,.3); color: #56d364; }
+.alert-warning { background: rgba(210,153,34,.1); border: 1px solid rgba(210,153,34,.3); color: #e3b341; }
+.alert-danger  { background: rgba(218,54,51,.1); border: 1px solid rgba(218,54,51,.3); color: #ff7b72; }
+
+/* Section message */
+.section-msg { min-height: 16px; font-size: 12px; margin-top: 8px; }
+.section-msg.err { color: var(--danger); }
+.section-msg.ok  { color: var(--accent); }
+
+/* Spinner */
+.spinner {
+  display: inline-block;
+  width: 16px; height: 16px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent2);
+  border-radius: 50%;
+  animation: spin .6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 40px; color: var(--text2); }
+.empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+
+/* Search results */
+.result-list { margin-top: 12px; }
+.result-item {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all .15s;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.result-item:hover { border-color: var(--accent2); background: rgba(31,111,235,.08); }
+.result-item.selected { border-color: var(--accent2); background: rgba(31,111,235,.12); }
+.result-item-radio {
+  width: 16px; height: 16px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 2px;
+  transition: all .15s;
+}
+.result-item.selected .result-item-radio { background: var(--accent2); border-color: var(--accent2); }
+
+/* Modal */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.6);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+}
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow);
+}
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.modal-title { font-size: 16px; font-weight: 700; }
+.modal-close { background: none; border: none; color: var(--text2); font-size: 20px; cursor: pointer; padding: 2px 6px; border-radius: 4px; }
+.modal-close:hover { background: var(--surface2); color: var(--text); }
+
+/* Responsive */
+@media(max-width: 768px) {
+  .sidebar { width: 60px; }
+  .nav-item span:not(.nav-icon) { display: none; }
+  .nav-section-title { display: none; }
+  .form-grid-2 { grid-template-columns: 1fr; }
+  .col-span-2 { grid-column: span 1; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════
+     AUTH SCREEN
+════════════════════════════════════ -->
+<div id="authScreen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <h1>🎓 Hệ thống Quản lý<br>Nhiệm vụ & Đề cương</h1>
+      <p>Google Apps Script + Google Sheets</p>
+    </div>
+
+    <!-- GAS URL Config -->
+    <div style="padding: 16px 32px 0">
+      <div class="gas-config-bar">
+        ⚙️
+        <input id="gasUrl" type="text" placeholder="Nhập Google Apps Script URL (https://script.google.com/...)" />
+        <button class="btn btn-ghost btn-sm" onclick="saveGasUrl()">Lưu</button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Đăng nhập</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Đăng ký</button>
+      <button class="auth-tab" onclick="switchAuthTab('changepass')">Đổi mật khẩu</button>
+    </div>
+
+    <div class="auth-body">
+      <!-- Login Panel -->
+      <div class="auth-panel active" id="panel-login">
+        <div class="form-group">
+          <label class="form-label">Tên đăng nhập</label>
+          <input class="form-input" id="loginUser" type="text" placeholder="Nhập username" autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mật khẩu</label>
+          <input class="form-input" id="loginPass" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" />
+        </div>
+        <button class="btn btn-primary btn-full mt-2" onclick="doLogin()">Đăng nhập</button>
+        <div class="auth-msg" id="msgLogin"></div>
+      </div>
+
+      <!-- Register Panel -->
+      <div class="auth-panel" id="panel-register">
+        <div class="form-group">
+          <label class="form-label">Họ và Tên <span style="color:var(--danger)">*</span></label>
+          <input class="form-input" id="regHoTen" type="text" placeholder="Nguyễn Văn A" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mã số (MSSV / MSGV) <span style="color:var(--danger)">*</span></label>
+          <input class="form-input" id="regMaSo" type="text" placeholder="Mã số trong danh sách" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tên đăng nhập <span style="color:var(--danger)">*</span></label>
+          <input class="form-input" id="regUser" type="text" placeholder="Tạo username" />
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Mật khẩu <span style="color:var(--danger)">*</span></label>
+            <input class="form-input" id="regPass" type="password" placeholder="Tối thiểu 6 ký tự" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Xác nhận mật khẩu</label>
+            <input class="form-input" id="regPass2" type="password" placeholder="Nhập lại mật khẩu" />
+          </div>
+        </div>
+        <button class="btn btn-success btn-full mt-2" onclick="doRegister()">Đăng ký tài khoản</button>
+        <div class="auth-msg" id="msgRegister"></div>
+        <div class="auth-switch mt-2 text-xs">Đã có tài khoản? <a onclick="switchAuthTab('login')">Đăng nhập</a></div>
+      </div>
+
+      <!-- Change Password Panel -->
+      <div class="auth-panel" id="panel-changepass">
+        <div class="alert alert-info text-sm">Nhập thông tin để đổi mật khẩu khi đã biết mật khẩu hiện tại.</div>
+        <div class="form-group">
+          <label class="form-label">Tên đăng nhập</label>
+          <input class="form-input" id="cpUser" type="text" placeholder="Nhập username" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mật khẩu hiện tại</label>
+          <input class="form-input" id="cpOld" type="password" placeholder="Mật khẩu hiện tại" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mật khẩu mới</label>
+          <input class="form-input" id="cpNew" type="password" placeholder="Tối thiểu 6 ký tự" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Xác nhận mật khẩu mới</label>
+          <input class="form-input" id="cpNew2" type="password" placeholder="Nhập lại" />
+        </div>
+        <button class="btn btn-primary btn-full mt-2" onclick="doChangePassword()">Đổi mật khẩu</button>
+        <div class="auth-msg" id="msgChangePass"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     APP SCREEN
+════════════════════════════════════ -->
+<div id="appScreen">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-brand">🎓 Quản lý Đề cương</div>
+    <div class="topbar-user">
+      <span id="topUserName" class="bold"></span>
+      <span id="topRoleBadge" class="role-badge"></span>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Đăng xuất</button>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebarNav"></nav>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+
+      <!-- ── Admin: Quản lý người dùng ──────────── -->
+      <div class="panel" id="panel-admin-users">
+        <div class="panel-header">
+          <div class="panel-title">👥 Quản lý người dùng</div>
+          <div class="panel-subtitle">Xem, thêm và quản lý trạng thái tài khoản</div>
+        </div>
+        <div class="card">
+          <div class="card-title">➕ Thêm người dùng mới</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Họ và tên</label>
+              <input class="form-input" id="au_hoTen" type="text" placeholder="Họ tên đầy đủ" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mã số (MSSV/MSGV)</label>
+              <input class="form-input" id="au_maSo" type="text" placeholder="Mã số" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Username</label>
+              <input class="form-input" id="au_user" type="text" placeholder="Tên đăng nhập" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mật khẩu</label>
+              <input class="form-input" id="au_pass" type="text" placeholder="Mật khẩu ban đầu" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Vai trò</label>
+              <select class="form-select" id="au_role">
+                <option value="HocVien">Học viên</option>
+                <option value="GiangVien">Giảng viên</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex gap-2 mt-3">
+            <button class="btn btn-success" onclick="adminAddUser()">Thêm tài khoản</button>
+            <button class="btn btn-ghost" onclick="adminLoadUsers()">🔄 Tải lại danh sách</button>
+          </div>
+          <div class="section-msg" id="msgAdminUser"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">📋 Danh sách tài khoản</div>
+          <div id="userTableWrap">
+            <div class="empty-state"><div class="spinner"></div><div class="mt-2">Đang tải...</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Admin: Phân công GV ──────────────── -->
+      <div class="panel" id="panel-admin-assign">
+        <div class="panel-header">
+          <div class="panel-title">📋 Phân công Giảng viên</div>
+          <div class="panel-subtitle">Giao nhiệm vụ cho giảng viên với logic điều kiện</div>
+        </div>
+        <div class="card">
+          <div class="card-title">📝 Form phân công</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Nhiệm vụ GV</label>
+              <select class="form-select" id="pc_nhiemVu" onchange="onPCNhiemVuChange()">
+                <option value="">-- Chọn nhiệm vụ --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Năm học</label>
+              <select class="form-select" id="pc_namHoc">
+                <option value="">-- Chọn năm học --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Chương trình / Khóa</label>
+              <select class="form-select" id="pc_khoa">
+                <option value="">-- Chọn khóa --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Bậc</label>
+              <select class="form-select" id="pc_bac" onchange="onPCBacOrGVChange()">
+                <option value="">-- Chọn bậc --</option>
+                <option value="Thạc sĩ">Thạc sĩ</option>
+                <option value="Tiến sĩ">Tiến sĩ</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Giảng viên</label>
+              <select class="form-select" id="pc_gv" onchange="onPCBacOrGVChange()">
+                <option value="">-- Chọn giảng viên --</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Khi NV = "Giảng dạy" → chọn học phần -->
+          <div id="pc_hocPhanGroup" class="hidden">
+            <hr class="divider" />
+            <div class="alert alert-info text-sm" style="margin-bottom:12px">
+              📚 Nhiệm vụ <strong>Giảng dạy</strong>: Chọn học phần phù hợp với bậc đã chọn.
+            </div>
+            <div class="form-group">
+              <label class="form-label">Học phần</label>
+              <select class="form-select" id="pc_hocPhan">
+                <option value="">-- Chọn học phần --</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Khi NV ≠ "Giảng dạy" → kết quả từ GV_Đề xuất -->
+          <div id="pc_deXuatGroup" class="hidden">
+            <hr class="divider" />
+            <div class="alert alert-info text-sm" style="margin-bottom:12px">
+              🔍 Tìm kiếm đề xuất từ <strong>GV_Đề xuất</strong> theo điều kiện khớp...
+            </div>
+            <div id="pc_deXuatResults" class="result-list"></div>
+          </div>
+
+          <div class="flex gap-2 mt-4">
+            <button class="btn btn-primary" onclick="adminSubmitPhanCong()">💾 Lưu phân công</button>
+            <button class="btn btn-ghost" onclick="adminLoadPhanCong()">📜 Xem danh sách</button>
+          </div>
+          <div class="section-msg" id="msgPhanCong"></div>
+        </div>
+
+        <!-- Danh sách phân công -->
+        <div class="card" id="phanCongListCard" style="display:none">
+          <div class="card-title">📜 Danh sách phân công</div>
+          <div id="phanCongTable"></div>
+        </div>
+      </div>
+
+      <!-- ── Student: Đăng ký nhiệm vụ ────────── -->
+      <div class="panel" id="panel-hv-register">
+        <div class="panel-header">
+          <div class="panel-title">📝 Đăng ký nhiệm vụ</div>
+          <div class="panel-subtitle">Đăng ký nhiệm vụ theo đề xuất của giảng viên</div>
+        </div>
+        <div class="card">
+          <div class="card-title">📋 Thông tin học viên</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Mã số HV</label>
+              <input class="form-input" id="hv_msHV" type="text" placeholder="Mã số học viên" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Bậc</label>
+              <select class="form-select" id="hv_bac">
+                <option value="">-- Chọn bậc --</option>
+                <option value="Thạc sĩ">Thạc sĩ</option>
+                <option value="Tiến sĩ">Tiến sĩ</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Họ và tên</label>
+              <input class="form-input" id="hv_hoTen" type="text" placeholder="Họ tên đầy đủ" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Năm học</label>
+              <select class="form-select" id="hv_namHoc">
+                <option value="">-- Chọn năm học --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Chương trình / Khóa</label>
+              <select class="form-select" id="hv_khoa">
+                <option value="">-- Chọn khóa --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nhiệm vụ cần đăng ký</label>
+              <select class="form-select" id="hv_nhiemVu" onchange="hvSearchDeXuat()">
+                <option value="">-- Chọn nhiệm vụ --</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kết quả tìm kiếm GV_Đề xuất -->
+        <div class="card" id="hv_searchResultCard" style="display:none">
+          <div class="card-title">🔍 Chọn Giảng viên & Tên nhiệm vụ</div>
+          <div class="alert alert-info text-sm" style="margin-bottom:12px">
+            Chọn một trong các đề xuất phù hợp dưới đây. Hệ thống sẽ lọc theo: Nhiệm vụ + Năm học + Khóa + Bậc.
+          </div>
+          <div id="hv_deXuatResults" class="result-list"></div>
+          <div class="flex gap-2 mt-3">
+            <button class="btn btn-success" onclick="hvSubmitDangKy()">✅ Xác nhận đăng ký</button>
+          </div>
+          <div class="section-msg" id="msgHvDangKy"></div>
+        </div>
+      </div>
+
+      <!-- ── Student: Lịch sử đăng ký ─────────── -->
+      <div class="panel" id="panel-hv-history">
+        <div class="panel-header">
+          <div class="panel-title">📜 Lịch sử đăng ký</div>
+          <div class="panel-subtitle">Xem các nhiệm vụ đã đăng ký</div>
+        </div>
+        <div class="card">
+          <div class="flex gap-2 items-center">
+            <input class="form-input" id="hv_hist_ms" type="text" placeholder="Nhập mã số HV" style="max-width:200px" />
+            <button class="btn btn-primary" onclick="hvLoadHistory()">🔍 Tìm kiếm</button>
+          </div>
+          <div id="hvHistoryTable" class="mt-3"></div>
+        </div>
+      </div>
+
+      <!-- ── Lecturer: Đề xuất nhiệm vụ ───────── -->
+      <div class="panel" id="panel-gv-propose">
+        <div class="panel-header">
+          <div class="panel-title">💡 Đề xuất nhiệm vụ</div>
+          <div class="panel-subtitle">Tạo đề xuất nhiệm vụ cho học viên đăng ký</div>
+        </div>
+        <div class="card">
+          <div class="card-title">📝 Form đề xuất</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Giảng viên</label>
+              <select class="form-select" id="gv_giangVien">
+                <option value="">-- Chọn giảng viên --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Năm học</label>
+              <select class="form-select" id="gv_namHoc">
+                <option value="">-- Chọn năm học --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Chương trình / Khóa</label>
+              <select class="form-select" id="gv_khoa">
+                <option value="">-- Chọn khóa --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Bậc</label>
+              <select class="form-select" id="gv_bac">
+                <option value="">-- Chọn bậc --</option>
+                <option value="Thạc sĩ">Thạc sĩ</option>
+                <option value="Tiến sĩ">Tiến sĩ</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nhiệm vụ</label>
+              <select class="form-select" id="gv_nhiemVu">
+                <option value="">-- Chọn nhiệm vụ --</option>
+              </select>
+            </div>
+            <div class="form-group" style="grid-column: span 2;">
+              <label class="form-label">Tên nhiệm vụ cụ thể</label>
+              <input class="form-input" id="gv_tenNhiemVu" type="text" placeholder="Tên đề tài / nhiệm vụ cụ thể" />
+            </div>
+          </div>
+          <div class="flex gap-2 mt-3">
+            <button class="btn btn-success" onclick="gvSubmitDeXuat()">💾 Gửi đề xuất</button>
+            <button class="btn btn-ghost" onclick="gvLoadMyDeXuat()">📜 Đề xuất của tôi</button>
+          </div>
+          <div class="section-msg" id="msgGvDeXuat"></div>
+        </div>
+        <div class="card" id="gvDeXuatListCard" style="display:none">
+          <div class="card-title">📜 Đề xuất đã gửi</div>
+          <div id="gvDeXuatTable"></div>
+        </div>
+      </div>
+
+    </div><!-- /main-content -->
+  </div><!-- /app-body -->
+</div><!-- /appScreen -->
+
+<!-- ════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════ -->
+<script>
+// ── Config ─────────────────────────────────────────────────────
+const CONFIG = {
+  gasUrl: localStorage.getItem('gasUrl') || '',
+};
+
+// ── Restore GAS URL input ──────────────────────────────────────
+window.onload = () => {
+  const u = localStorage.getItem('gasUrl') || '';
+  document.getElementById('gasUrl').value = u;
+  // Auto-login from session
+  const sess = sessionStorage.getItem('appUser');
+  if (sess) {
+    try {
+      const user = JSON.parse(sess);
+      enterApp(user, false);
+    } catch(e) {}
+  }
+};
+
+function saveGasUrl() {
+  const url = document.getElementById('gasUrl').value.trim();
+  localStorage.setItem('gasUrl', url);
+  CONFIG.gasUrl = url;
+  showMsg('gasUrl', '✓');
+  setTimeout(() => {}, 500);
+  alert('Đã lưu GAS URL:\n' + url);
+}
+
+// ── API call via JSONP ─────────────────────────────────────────
+function apiCall(payload, timeoutMs = 20000) {
+  return new Promise(resolve => {
+    if (!CONFIG.gasUrl) return resolve({ success: false, message: 'Chưa cấu hình GAS URL.' });
+    const cbName = '_cb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    const enc    = encodeURIComponent(JSON.stringify(payload));
+    const script = document.createElement('script');
+    let done = false;
+    const finish = data => {
+      if (done) return; done = true;
+      delete window[cbName]; script.remove(); resolve(data);
+    };
+    window[cbName] = data => finish(data);
+    script.src = `${CONFIG.gasUrl}?data=${enc}&callback=${cbName}`;
+    script.onerror = () => finish({ success: false, message: 'Lỗi kết nối. Kiểm tra lại GAS URL.' });
+    setTimeout(() => finish({ success: false, message: 'Timeout. GAS không phản hồi.' }), timeoutMs);
+    document.head.appendChild(script);
+  });
+}
+
+// ── Auth Tab ──────────────────────────────────────────────────
+function switchAuthTab(name) {
+  document.querySelectorAll('.auth-tab').forEach((t, i) => {
+    const names = ['login','register','changepass'];
+    t.classList.toggle('active', names[i] === name);
+  });
+  document.querySelectorAll('.auth-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+}
+
+// ── Show message ──────────────────────────────────────────────
+function showMsg(id, text, type = '') {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text;
+  el.className = (id.startsWith('msg') ? 'auth-msg ' : 'section-msg ') + type;
+}
+
+// ── Hash password ─────────────────────────────────────────────
+async function hashPass(p) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(p));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+// ════════════════════════════════════
+// AUTH ACTIONS
+// ════════════════════════════════════
+async function doLogin() {
+  const username = document.getElementById('loginUser').value.trim();
+  const pass     = document.getElementById('loginPass').value;
+  if (!username || !pass) return showMsg('msgLogin', 'Vui lòng nhập đầy đủ thông tin.', 'err');
+  showMsg('msgLogin', 'Đang đăng nhập...', '');
+  const hashed = await hashPass(pass);
+  const res = await apiCall({ action: 'login', username, password: hashed });
+  if (res && res.success) {
+    const user = { username: res.username, role: res.role, hoTen: res.hoTen || res.username };
+    sessionStorage.setItem('appUser', JSON.stringify(user));
+    enterApp(user, true);
+  } else {
+    showMsg('msgLogin', (res && res.message) || 'Lỗi kết nối.', 'err');
+  }
+}
+
+async function doRegister() {
+  const hoTen  = document.getElementById('regHoTen').value.trim();
+  const maSo   = document.getElementById('regMaSo').value.trim();
+  const user   = document.getElementById('regUser').value.trim();
+  const pass   = document.getElementById('regPass').value;
+  const pass2  = document.getElementById('regPass2').value;
+  if (!hoTen || !maSo || !user || !pass) return showMsg('msgRegister', 'Vui lòng nhập đầy đủ thông tin.', 'err');
+  if (pass.length < 6) return showMsg('msgRegister', 'Mật khẩu tối thiểu 6 ký tự.', 'err');
+  if (pass !== pass2) return showMsg('msgRegister', 'Mật khẩu xác nhận không khớp.', 'err');
+  showMsg('msgRegister', 'Đang đăng ký...', '');
+  const hashed = await hashPass(pass);
+  const res = await apiCall({ action: 'register', hoTen, maSo, username: user, password: hashed });
+  if (res && res.success) {
+    showMsg('msgRegister', '✓ Đăng ký thành công! Vai trò: ' + res.role + '. Bạn có thể đăng nhập.', 'ok');
+    setTimeout(() => switchAuthTab('login'), 2000);
+  } else {
+    showMsg('msgRegister', (res && res.message) || 'Lỗi kết nối.', 'err');
+  }
+}
+
+async function doChangePassword() {
+  const username = document.getElementById('cpUser').value.trim();
+  const oldP     = document.getElementById('cpOld').value;
+  const newP     = document.getElementById('cpNew').value;
+  const newP2    = document.getElementById('cpNew2').value;
+  if (!username || !oldP || !newP) return showMsg('msgChangePass', 'Vui lòng nhập đầy đủ.', 'err');
+  if (newP.length < 6) return showMsg('msgChangePass', 'Mật khẩu mới tối thiểu 6 ký tự.', 'err');
+  if (newP !== newP2) return showMsg('msgChangePass', 'Mật khẩu xác nhận không khớp.', 'err');
+  showMsg('msgChangePass', 'Đang xử lý...', '');
+  const [oldH, newH] = await Promise.all([hashPass(oldP), hashPass(newP)]);
+  const res = await apiCall({ action: 'changePassword', username, oldPassword: oldH, newPassword: newH });
+  showMsg('msgChangePass', (res && res.message) || 'Lỗi kết nối.', res && res.success ? 'ok' : 'err');
+}
+
+function doLogout() {
+  if (!confirm('Bạn có chắc muốn đăng xuất?')) return;
+  sessionStorage.removeItem('appUser');
+  window._currentUser = null;
+  document.getElementById('appScreen').classList.remove('visible');
+  document.getElementById('authScreen').style.display = 'flex';
+}
+
+// ════════════════════════════════════
+// ENTER APP
+// ════════════════════════════════════
+let _dropdownsLoaded = false;
+let _dropdowns = {};
+
+async function enterApp(user, loadDropdowns) {
+  window._currentUser = user;
+  document.getElementById('authScreen').style.display = 'none';
+  const app = document.getElementById('appScreen');
+  app.classList.add('visible');
+  document.getElementById('topUserName').textContent = user.hoTen || user.username;
+  const badge = document.getElementById('topRoleBadge');
+  const roleLabel = { Admin: 'Admin', HocVien: 'Học viên', GiangVien: 'Giảng viên' };
+  badge.textContent = roleLabel[user.role] || user.role;
+  badge.className = 'role-badge role-' + user.role;
+  buildSidebar(user.role);
+  if (loadDropdowns && !_dropdownsLoaded) {
+    await loadDropdownData();
+  }
+  // Navigate to first panel
+  const firstNav = document.querySelector('.nav-item');
+  if (firstNav) firstNav.click();
+}
+
+function buildSidebar(role) {
+  const nav = document.getElementById('sidebarNav');
+  const menus = {
+    Admin: [
+      { label: 'Người dùng', icon: '👥', panel: 'admin-users' },
+      { label: 'Phân công GV', icon: '📋', panel: 'admin-assign' },
+    ],
+    HocVien: [
+      { label: 'Đăng ký NV', icon: '📝', panel: 'hv-register' },
+      { label: 'Lịch sử', icon: '📜', panel: 'hv-history' },
+    ],
+    GiangVien: [
+      { label: 'Đề xuất NV', icon: '💡', panel: 'gv-propose' },
+    ],
+  };
+  const items = menus[role] || [];
+  nav.innerHTML = `<div class="nav-section-title">MENU</div>` +
+    items.map(m => `
+      <button class="nav-item" onclick="navTo('${m.panel}', this)">
+        <span class="nav-icon">${m.icon}</span>
+        <span>${m.label}</span>
+      </button>
+    `).join('');
+
+  // Load specific data per role
+  if (role === 'Admin') setTimeout(adminLoadUsers, 300);
+}
+
+function navTo(panelId, btn) {
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const p = document.getElementById('panel-' + panelId);
+  if (p) p.classList.add('active');
+}
+
+// ════════════════════════════════════
+// DROPDOWN DATA
+// ════════════════════════════════════
+async function loadDropdownData() {
+  const res = await apiCall({ action: 'getDropdowns' });
+  if (!res || !res.success) { console.warn('Dropdown load failed'); return; }
+  _dropdowns = res;
+  _dropdownsLoaded = true;
+  populateDropdowns();
+}
+
+function fillSelect(id, values, placeholder) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = `<option value="">${placeholder || '-- Chọn --'}</option>` +
+    (values || []).map(v => `<option value="${v}">${v}</option>`).join('');
+}
+
+function populateDropdowns() {
+  const d = _dropdowns;
+  // Admin phân công
+  fillSelect('pc_namHoc', d.namHoc, '-- Chọn năm học --');
+  fillSelect('pc_khoa',   d.khoa,   '-- Chọn khóa --');
+  fillSelect('pc_gv',     d.dsGV,   '-- Chọn giảng viên --');
+  fillSelect('pc_nhiemVu',d.nhiemVuGV, '-- Chọn nhiệm vụ --');
+  // HV đăng ký
+  fillSelect('hv_namHoc', d.namHoc, '-- Chọn năm học --');
+  fillSelect('hv_khoa',   d.khoa,   '-- Chọn khóa --');
+  fillSelect('hv_nhiemVu',d.nhiemVuHV,'-- Chọn nhiệm vụ --');
+  // GV đề xuất
+  fillSelect('gv_namHoc', d.namHoc, '-- Chọn năm học --');
+  fillSelect('gv_khoa',   d.khoa,   '-- Chọn khóa --');
+  fillSelect('gv_giangVien', d.dsGV,'-- Chọn giảng viên --');
+  fillSelect('gv_nhiemVu', d.nhiemVuGV, '-- Chọn nhiệm vụ --');
+}
+
+// ════════════════════════════════════
+// ADMIN: USERS
+// ════════════════════════════════════
+async function adminLoadUsers() {
+  const user = window._currentUser;
+  const res  = await apiCall({ action: 'admin_getUsers', username: user.username });
+  const wrap = document.getElementById('userTableWrap');
+  if (!res || !res.success) {
+    wrap.innerHTML = `<div class="alert alert-danger">${(res&&res.message)||'Lỗi tải dữ liệu'}</div>`; return;
+  }
+  if (!res.users || res.users.length === 0) {
+    wrap.innerHTML = `<div class="empty-state"><div class="icon">👥</div>Chưa có tài khoản nào</div>`; return;
+  }
+  wrap.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>#</th><th>Họ tên</th><th>Username</th><th>Mã số</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th>
+        </tr></thead>
+        <tbody>
+          ${res.users.map((u, i) => `
+            <tr>
+              <td>${i+1}</td>
+              <td>${escHtml(u.hoTen||'')}</td>
+              <td><strong>${escHtml(u.username)}</strong></td>
+              <td>${escHtml(u.maSo||'')}</td>
+              <td><span class="role-badge role-${u.role}">${u.role}</span></td>
+              <td><span class="tag ${u.status==='active'?'tag-active':'tag-inactive'}">${u.status==='active'?'Hoạt động':'Vô hiệu hóa'}</span></td>
+              <td>
+                ${u.status==='active'
+                  ? `<button class="btn btn-danger btn-sm" onclick="adminToggleUser('${escHtml(u.username)}','inactive')">Khóa</button>`
+                  : `<button class="btn btn-success btn-sm" onclick="adminToggleUser('${escHtml(u.username)}','active')">Mở khóa</button>`
+                }
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+async function adminAddUser() {
+  const user = window._currentUser;
+  const hoTen= document.getElementById('au_hoTen').value.trim();
+  const maSo = document.getElementById('au_maSo').value.trim();
+  const uname= document.getElementById('au_user').value.trim();
+  const pass = document.getElementById('au_pass').value;
+  const role = document.getElementById('au_role').value;
+  if (!uname || !pass) return showMsg('msgAdminUser', 'Vui lòng nhập Username và Mật khẩu.', 'err');
+  const hashed = await hashPass(pass);
+  const res = await apiCall({ action: 'admin_addUser', username: user.username, newUsername: uname, newPassword: hashed, newRole: role, hoTen, maSo });
+  showMsg('msgAdminUser', (res&&res.message)||'Lỗi.', res&&res.success ? 'ok' : 'err');
+  if (res && res.success) adminLoadUsers();
+}
+
+async function adminToggleUser(targetUsername, newStatus) {
+  const user = window._currentUser;
+  const label = newStatus === 'active' ? 'mở khóa' : 'khóa';
+  if (!confirm(`Bạn có chắc muốn ${label} tài khoản "${targetUsername}"?`)) return;
+  const res = await apiCall({ action: 'admin_toggleStatus', username: user.username, targetUsername, newStatus });
+  alert((res&&res.message)||'Lỗi.');
+  if (res && res.success) adminLoadUsers();
+}
+
+// ════════════════════════════════════
+// ADMIN: PHÂN CÔNG GV
+// ════════════════════════════════════
+async function onPCNhiemVuChange() {
+  const nv  = document.getElementById('pc_nhiemVu').value;
+  const bac = document.getElementById('pc_bac').value;
+  const gv  = document.getElementById('pc_gv').value;
+
+  const hpGroup = document.getElementById('pc_hocPhanGroup');
+  const dxGroup = document.getElementById('pc_deXuatGroup');
+
+  if (!nv) { hpGroup.classList.add('hidden'); dxGroup.classList.add('hidden'); return; }
+
+  if (nv === 'Giảng dạy') {
+    hpGroup.classList.remove('hidden');
+    dxGroup.classList.add('hidden');
+    if (bac) await loadHocPhanForBac(bac);
+  } else {
+    hpGroup.classList.add('hidden');
+    dxGroup.classList.remove('hidden');
+    if (nv && gv) await searchDeXuatForPhanCong();
+  }
+}
+
+async function onPCBacOrGVChange() {
+  const nv  = document.getElementById('pc_nhiemVu').value;
+  const bac = document.getElementById('pc_bac').value;
+  const gv  = document.getElementById('pc_gv').value;
+
+  if (nv === 'Giảng dạy' && bac) {
+    await loadHocPhanForBac(bac);
+  } else if (nv && nv !== 'Giảng dạy' && gv) {
+    await searchDeXuatForPhanCong();
+  }
+}
+
+async function loadHocPhanForBac(bac) {
+  const res = await apiCall({ action: 'getHocPhan', bac });
+  const sel = document.getElementById('pc_hocPhan');
+  if (!res || !res.success || !res.hocPhan || res.hocPhan.length === 0) {
+    sel.innerHTML = `<option value="">Không tìm thấy học phần cho bậc "${bac}"</option>`; return;
+  }
+  sel.innerHTML = `<option value="">-- Chọn học phần --</option>` +
+    res.hocPhan.map(h => `<option value="${escHtml(h.tenHP)}">${escHtml(h.tenHP)}</option>`).join('');
+}
+
+async function searchDeXuatForPhanCong() {
+  const nv      = document.getElementById('pc_nhiemVu').value;
+  const namHoc  = document.getElementById('pc_namHoc').value;
+  const khoa    = document.getElementById('pc_khoa').value;
+  const bac     = document.getElementById('pc_bac').value;
+  const gv      = document.getElementById('pc_gv').value;
+  const resDiv  = document.getElementById('pc_deXuatResults');
+
+  resDiv.innerHTML = `<div class="flex items-center gap-2"><div class="spinner"></div> Đang tìm kiếm...</div>`;
+  const res = await apiCall({ action: 'searchGVDeXuat', nhiemVu: nv, namHoc, khoa, bac, giangVien: gv });
+
+  if (!res || !res.success || !res.results || res.results.length === 0) {
+    resDiv.innerHTML = `<div class="alert alert-warning">⚠️ Không tìm thấy đề xuất từ GV "${gv}" cho nhiệm vụ "${nv}"${namHoc?' - '+namHoc:''}.</div>`;
+    return;
+  }
+  resDiv.innerHTML = res.results.map((r, i) => `
+    <div class="result-item" onclick="selectPCDeXuat(this,'${escHtml(r.tenNhiemVu||'')}')" data-ten="${escHtml(r.tenNhiemVu||'')}">
+      <div class="result-item-radio"></div>
+      <div>
+        <div class="bold">${escHtml(r.tenNhiemVu||'(Chưa đặt tên)')}</div>
+        <div class="text-muted text-sm">GV: ${escHtml(r.giangVien)} | ${escHtml(r.namHoc)} | ${escHtml(r.khoa)} | ${escHtml(r.bac)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+let _selectedPCTenNV = '';
+function selectPCDeXuat(el, tenNV) {
+  document.querySelectorAll('#pc_deXuatResults .result-item').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  _selectedPCTenNV = tenNV;
+}
+
+async function adminSubmitPhanCong() {
+  const user    = window._currentUser;
+  const nhiemVu = document.getElementById('pc_nhiemVu').value;
+  const namHoc  = document.getElementById('pc_namHoc').value;
+  const khoa    = document.getElementById('pc_khoa').value;
+  const bac     = document.getElementById('pc_bac').value;
+  const gv      = document.getElementById('pc_gv').value;
+  const hocPhan = document.getElementById('pc_hocPhan')?.value || '';
+
+  if (!nhiemVu || !namHoc || !khoa || !bac || !gv) {
+    return showMsg('msgPhanCong', 'Vui lòng chọn đầy đủ thông tin.', 'err');
+  }
+  if (nhiemVu === 'Giảng dạy' && !hocPhan) {
+    return showMsg('msgPhanCong', 'Vui lòng chọn Học phần.', 'err');
+  }
+  if (nhiemVu !== 'Giảng dạy' && !_selectedPCTenNV) {
+    return showMsg('msgPhanCong', 'Vui lòng chọn một đề xuất.', 'err');
+  }
+
+  showMsg('msgPhanCong', 'Đang lưu...', '');
+  const res = await apiCall({
+    action: 'admin_phanCongGV', username: user.username,
+    nhiemVu, namHoc, khoa, bac, giangVien: gv,
+    hocPhanOrTenNV: nhiemVu === 'Giảng dạy' ? hocPhan : _selectedPCTenNV,
+  });
+  showMsg('msgPhanCong', (res&&res.message)||'Lỗi.', res&&res.success ? 'ok' : 'err');
+}
+
+async function adminLoadPhanCong() {
+  const user = window._currentUser;
+  const res  = await apiCall({ action: 'admin_getPhanCong', username: user.username });
+  const card = document.getElementById('phanCongListCard');
+  const wrap = document.getElementById('phanCongTable');
+  card.style.display = 'block';
+  if (!res || !res.success || !res.list || res.list.length === 0) {
+    wrap.innerHTML = `<div class="empty-state"><div class="icon">📋</div>Chưa có phân công nào</div>`; return;
+  }
+  wrap.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Nhiệm vụ</th><th>Năm học</th><th>Khóa</th><th>Bậc</th><th>Giảng viên</th><th>Tên NV/Học phần</th></tr></thead>
+        <tbody>
+          ${res.list.map(r => `<tr>
+            <td>${r.stt}</td>
+            <td>${escHtml(r.nhiemVu)}</td>
+            <td>${escHtml(r.namHoc)}</td>
+            <td>${escHtml(r.khoa)}</td>
+            <td>${escHtml(r.bac)}</td>
+            <td>${escHtml(r.giangVien)}</td>
+            <td>${escHtml(r.tenNV)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+// ════════════════════════════════════
+// STUDENT (HV)
+// ════════════════════════════════════
+let _selectedHVDeXuat = null;
+
+async function hvSearchDeXuat() {
+  const nhiemVu = document.getElementById('hv_nhiemVu').value;
+  const namHoc  = document.getElementById('hv_namHoc').value;
+  const khoa    = document.getElementById('hv_khoa').value;
+  const bac     = document.getElementById('hv_bac').value;
+  const card    = document.getElementById('hv_searchResultCard');
+  const resDiv  = document.getElementById('hv_deXuatResults');
+  _selectedHVDeXuat = null;
+
+  if (!nhiemVu) { card.style.display = 'none'; return; }
+
+  card.style.display = 'block';
+  resDiv.innerHTML = `<div class="flex items-center gap-2"><div class="spinner"></div> Đang tìm kiếm đề xuất...</div>`;
+
+  const res = await apiCall({ action: 'searchGVDeXuat', nhiemVu, namHoc, khoa, bac });
+  if (!res || !res.success || !res.results || res.results.length === 0) {
+    resDiv.innerHTML = `<div class="alert alert-warning">⚠️ Không tìm thấy đề xuất phù hợp. Thử thay đổi điều kiện lọc.</div>`;
+    return;
+  }
+  resDiv.innerHTML = res.results.map((r, i) => `
+    <div class="result-item" onclick="selectHVDeXuat(this, ${i})" data-idx="${i}" data-gv="${escHtml(r.giangVien)}" data-ten="${escHtml(r.tenNhiemVu||'')}">
+      <div class="result-item-radio"></div>
+      <div>
+        <div class="bold">${escHtml(r.tenNhiemVu||'(Chưa đặt tên)')}</div>
+        <div class="text-muted text-sm">
+          GV: <strong>${escHtml(r.giangVien)}</strong> |
+          ${escHtml(r.namHoc)} | ${escHtml(r.khoa)} | ${escHtml(r.bac)}
+        </div>
+      </div>
+    </div>
+  `).join('');
+  // Cache results
+  window._hvSearchResults = res.results;
+}
+
+function selectHVDeXuat(el, idx) {
+  document.querySelectorAll('#hv_deXuatResults .result-item').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  _selectedHVDeXuat = window._hvSearchResults[idx];
+}
+
+async function hvSubmitDangKy() {
+  const user = window._currentUser;
+  if (!_selectedHVDeXuat) return showMsg('msgHvDangKy', 'Vui lòng chọn một đề xuất.', 'err');
+
+  const msHV    = document.getElementById('hv_msHV').value.trim();
+  const bac     = document.getElementById('hv_bac').value;
+  const hoTen   = document.getElementById('hv_hoTen').value.trim();
+  const namHoc  = document.getElementById('hv_namHoc').value;
+  const khoa    = document.getElementById('hv_khoa').value;
+  const nhiemVu = document.getElementById('hv_nhiemVu').value;
+
+  if (!msHV || !bac || !hoTen || !namHoc || !khoa || !nhiemVu) {
+    return showMsg('msgHvDangKy', 'Vui lòng nhập đầy đủ thông tin.', 'err');
+  }
+
+  showMsg('msgHvDangKy', 'Đang đăng ký...', '');
+  const res = await apiCall({
+    action: 'hv_dangKy', username: user.username,
+    msHV, bac, hoTen, namHoc, khoa, nhiemVu,
+    giangVien: _selectedHVDeXuat.giangVien,
+    tenNhiemVu: _selectedHVDeXuat.tenNhiemVu,
+  });
+  showMsg('msgHvDangKy', (res&&res.message)||'Lỗi.', res&&res.success ? 'ok' : 'err');
+  if (res && res.success) {
+    _selectedHVDeXuat = null;
+    document.getElementById('hv_searchResultCard').style.display = 'none';
+  }
+}
+
+async function hvLoadHistory() {
+  const user = window._currentUser;
+  const msHV = document.getElementById('hv_hist_ms').value.trim();
+  if (!msHV) return;
+  const wrap = document.getElementById('hvHistoryTable');
+  wrap.innerHTML = `<div class="flex items-center gap-2"><div class="spinner"></div> Đang tải...</div>`;
+  const res = await apiCall({ action: 'hv_getMyDangKy', username: user.username, msHV });
+  if (!res || !res.success || !res.list || res.list.length === 0) {
+    wrap.innerHTML = `<div class="empty-state"><div class="icon">📜</div>Chưa có đăng ký nào</div>`; return;
+  }
+  wrap.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>MSHV</th><th>Bậc</th><th>Họ tên</th><th>Năm học</th><th>Khóa</th><th>Giảng viên</th><th>Tên NV</th></tr></thead>
+        <tbody>
+          ${res.list.map(r => `<tr>
+            <td>${r.stt}</td><td>${escHtml(r.msHV)}</td><td>${escHtml(r.bac)}</td>
+            <td>${escHtml(r.hoTen)}</td><td>${escHtml(r.namHoc)}</td><td>${escHtml(r.khoa)}</td>
+            <td>${escHtml(r.giangVien)}</td><td>${escHtml(r.tenNhiemVu)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+// ════════════════════════════════════
+// LECTURER (GV)
+// ════════════════════════════════════
+async function gvSubmitDeXuat() {
+  const user       = window._currentUser;
+  const giangVien  = document.getElementById('gv_giangVien').value;
+  const namHoc     = document.getElementById('gv_namHoc').value;
+  const khoa       = document.getElementById('gv_khoa').value;
+  const bac        = document.getElementById('gv_bac').value;
+  const nhiemVu    = document.getElementById('gv_nhiemVu').value;
+  const tenNhiemVu = document.getElementById('gv_tenNhiemVu').value.trim();
+
+  if (!giangVien || !namHoc || !khoa || !bac || !nhiemVu) {
+    return showMsg('msgGvDeXuat', 'Vui lòng nhập đầy đủ thông tin.', 'err');
+  }
+  showMsg('msgGvDeXuat', 'Đang gửi đề xuất...', '');
+  const res = await apiCall({ action: 'gv_deXuat', username: user.username, giangVien, namHoc, khoa, bac, nhiemVu, tenNhiemVu });
+  showMsg('msgGvDeXuat', (res&&res.message)||'Lỗi.', res&&res.success ? 'ok' : 'err');
+}
+
+async function gvLoadMyDeXuat() {
+  const user = window._currentUser;
+  const gv   = document.getElementById('gv_giangVien').value;
+  if (!gv) return showMsg('msgGvDeXuat', 'Vui lòng chọn giảng viên trước.', 'err');
+  const card = document.getElementById('gvDeXuatListCard');
+  const wrap = document.getElementById('gvDeXuatTable');
+  card.style.display = 'block';
+  wrap.innerHTML = `<div class="flex items-center gap-2"><div class="spinner"></div> Đang tải...</div>`;
+  const res = await apiCall({ action: 'gv_getMyDeXuat', username: user.username, giangVien: gv });
+  if (!res || !res.success || !res.list || res.list.length === 0) {
+    wrap.innerHTML = `<div class="empty-state"><div class="icon">💡</div>Chưa có đề xuất nào</div>`; return;
+  }
+  wrap.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Giảng viên</th><th>Năm học</th><th>Khóa</th><th>Bậc</th><th>Nhiệm vụ</th><th>Tên NV</th></tr></thead>
+        <tbody>
+          ${res.list.map(r => `<tr>
+            <td>${r.stt}</td><td>${escHtml(r.giangVien)}</td><td>${escHtml(r.namHoc)}</td>
+            <td>${escHtml(r.khoa)}</td><td>${escHtml(r.bac)}</td>
+            <td>${escHtml(r.nhiemVu)}</td><td>${escHtml(r.tenNhiemVu)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+// ════════════════════════════════════
+// UTILS
+// ════════════════════════════════════
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
